@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSE 化學科：氧化還原反應測驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6">
+        <header class="text-center border-b pb-4 mb-6">
+            <h1 class="text-2xl font-bold text-blue-800">氧化還原反應 (Redox Reactions)</h1>
+            <p class="text-gray-600">中學文憑試 (HKDSE) 模擬練習</p>
+        </header>
+
+        <form id="quizForm">
+            <section id="studentInfo" class="space-y-4 mb-8">
+                <h2 class="text-lg font-semibold text-gray-700">學生個人資料</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">姓名</label>
+                        <input type="text" name="student_name" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">班別</label>
+                        <input type="text" name="student_class" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm border p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">學號</label>
+                        <input type="text" name="student_no" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm border p-2">
+                    </div>
+                </div>
+            </section>
+
+            <hr class="my-8">
+
+            <div id="questions" class="space-y-8">
+                </div>
+
+            <button type="submit" id="submitBtn" class="w-full mt-8 bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                完成測驗並提交成績
+            </button>
+        </form>
+
+        <div id="resultArea" class="hidden mt-8 p-6 bg-blue-50 rounded-lg">
+            <h2 class="text-2xl font-bold text-center mb-4 text-blue-900">測驗結果</h2>
+            <div class="text-center text-4xl font-extrabold text-red-600 mb-6" id="totalScore">0 / 100</div>
+            <div id="aiExplanations" class="space-y-6">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "1. 在下列哪項反應中，鐵(II)離子表現為還原劑？",
+                options: [
+                    "Fe²⁺(aq) + 2OH⁻(aq) → Fe(OH)₂(s)",
+                    "Fe²⁺(aq) + Zn(s) → Fe(s) + Zn²⁺(aq)",
+                    "5Fe²⁺(aq) + MnO₄⁻(aq) + 8H⁺(aq) → 5Fe³⁺(aq) + Mn²⁺(aq) + 4H₂O(l)",
+                    "Fe²⁺(aq) + S²⁻(aq) → FeS(s)"
+                ],
+                correct: 2,
+                explanation: "還原劑本身會被氧化（氧化數增加）。在選項 C 中，Fe 的氧化數由 +2 增加至 +3，失去電子，故為還原劑。"
+            },
+            {
+                q: "2. 當二氧化硫氣體通入酸性重鉻酸鉀溶液時，溶液的顏色變化是？",
+                options: [
+                    "由無色變為棕色",
+                    "由橙色變為綠色",
+                    "由紫色變為無色",
+                    "由黃色變為橙色自"
+                ],
+                correct: 1,
+                explanation: "重鉻酸根離子 (Cr₂O₇²⁻) 是橙色的強氧化劑，在反應中被還原為綠色的鉻(III)離子 (Cr³⁺)。"
+            },
+            {
+                q: "3. 下列哪一項關於電解熔融氯化鎂的描述是正確的？",
+                options: [
+                    "鎂離子在陽極被還原",
+                    "氯離子在陰極被氧化",
+                    "電子由陽極經外電路流向陰極",
+                    "氫氣在陰極產生"
+                ],
+                correct: 2,
+                explanation: "在電解池中，電子從電源負極流向陰極，再從陽極流回正極。即電子由陽極經外電路流向陰極。"
+            },
+            {
+                q: "4. 根據以下半反應：X²⁺ + 2e⁻ → X (E° = -0.76V) ; Y²⁺ + 2e⁻ → Y (E° = +0.34V)。下列敘述何者正確？",
+                options: [
+                    "X 是比 Y 強的還原劑",
+                    "Y 是比 X 強的還原劑",
+                    "X²⁺ 是比 Y²⁺ 強的氧化劑",
+                    "反應 Y + X²⁺ → Y²⁺ + X 會自發進行"
+                ],
+                correct: 0,
+                explanation: "E° 越負，代表該物種越容易失去電子（被氧化）。X 的 E° 較負，因此 X 比 Y 更容易釋放電子，是更強的還原劑。"
+            },
+            {
+                q: "5. 在反應 3Cu + 8HNO₃(dilute) → 3Cu(NO₃)₂ + 2NO + 4H₂O 中，氮的氧化數變化是？",
+                options: [
+                    "由 +5 變為 +4",
+                    "由 +5 變為 +2",
+                    "由 +3 變為 +2",
+                    "由 +5 變為 0"
+                ],
+                correct: 1,
+                explanation: "在 HNO₃ 中 N 的氧化數是 +5，在 NO 中 N 的氧化數是 +2。因此氧化數由 +5 減少至 +2（發生還原反應）。"
+            }
+        ];
+
+        // 渲染題目
+        const questionsContainer = document.getElementById('questions');
+        quizData.forEach((data, index) => {
+            const div = document.createElement('div');
+            div.className = "p-4 border rounded-lg bg-gray-50";
+            div.innerHTML = `
+                <p class="font-bold mb-3">${data.q}</p>
+                <div class="space-y-2">
+                    ${data.options.map((opt, i) => `
+                        <label class="flex items-center space-x-3 bg-white p-2 border rounded cursor-pointer hover:bg-blue-50">
+                            <input type="radio" name="q${index}" value="${i}" required class="w-4 h-4 text-blue-600">
+                            <span>${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+            questionsContainer.appendChild(div);
+        });
+
+        // 處理表單提交
+        const form = document.getElementById('quizForm');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').innerText = "處理中...";
+
+            let score = 0;
+            let reportDetails = "";
+            const aiExplanationsDiv = document.getElementById('aiExplanations');
+            aiExplanationsDiv.innerHTML = "";
+
+            quizData.forEach((data, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`).value;
+                const isCorrect = parseInt(selected) === data.correct;
+                if (isCorrect) score += 20;
+
+                // 準備 AI 題解顯示
+                const resultCard = document.createElement('div');
+                resultCard.className = `p-4 border-l-4 ${isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+                resultCard.innerHTML = `
+                    <p class="font-bold text-gray-800">題目 ${index + 1}: ${isCorrect ? '✅ 正確' : '❌ 錯誤'}</p>
+                    <p class="text-sm text-gray-700 mt-1">你的答案: ${data.options[selected]}</p>
+                    <p class="text-sm font-semibold text-blue-700 mt-2 italic underline">AI 題解：</p>
+                    <p class="text-sm text-blue-900">${data.explanation}</p>
+                `;
+                aiExplanationsDiv.appendChild(resultCard);
+
+                // 準備傳送給老師的報告內容
+                reportDetails += `Q${index+1}: ${isCorrect ? '正確' : '錯誤'} (學生答: ${data.options[selected]} / 正確: ${data.options[data.correct]})\n題解: ${data.explanation}\n\n`;
+            });
+
+            // 顯示結果
+            document.getElementById('totalScore').innerText = `${score} / 100`;
+            document.getElementById('resultArea').classList.remove('hidden');
+            form.classList.add('hidden');
+
+            // 傳送成績至 Web3Forms
+            const formData = new FormData(form);
+            formData.append("access_key", "de1d0f02-3e04-41b3-be4c-f7c76cf7a141");
+            formData.append("subject", `Redox 測驗成績 - ${formData.get('student_name')} (${formData.get('student_class')})`);
+            formData.append("總分", score);
+            formData.append("測驗詳情", reportDetails);
+            formData.append("from_name", "化學科測驗系統");
+
+            try {
+                const response = await fetch("https://api.web3forms.com/submit", {
+                    method: "POST",
+                    body: formData
+                });
+                if (response.ok) {
+                    alert("成績已成功傳送予老師！");
+                }
+            } catch (err) {
+                alert("成績傳送失敗，請截圖保留結果。");
+            }
+        });
+    </script>
+</body>
+</html>
